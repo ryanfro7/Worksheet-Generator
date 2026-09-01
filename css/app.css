@@ -1,0 +1,1212 @@
+/* Screen styles. The .sheet block is shared with print.css - what you see
+   on screen is what lands on the page. */
+
+/* Self-hosted so the sheets look identical offline, on any machine, and in
+   a headless renderer later. Both faces are SIL Open Font License:
+     Andika      - SIL's literacy typeface. Single-storey 'a' and 'g', which
+                   is what beginning readers are taught to write.
+     Comic Neue  - Comic Sans redrawn properly. The warmth without the wince.
+   See fonts/LICENSE.md before distributing this outside school. */
+@font-face {
+  font-family: "Andika";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/andika-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Andika";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/andika-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Comic Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/comicneue-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Comic Neue";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/comicneue-700.woff2") format("woff2");
+}
+
+:root {
+  --ink: #241f2b;
+  --muted: #7a7385;
+  --hair: #ded9e4;
+  --accent: #1d4ed8;
+  --panel-bg: #f4f4f5;
+
+  /* Two variables drive every worksheet: body text and display titles.
+     The font picker in the panel swaps them per preset - see .font-* below. */
+  --sheet-font: "Andika", "Century Gothic", "Verdana", sans-serif;
+  --fun-font: "Comic Neue", "Andika", "Century Gothic", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* The `hidden` attribute is only `display: none` at user-agent specificity, so
+   any class that sets `display` silently beats it - which left the drop veil
+   covering the whole page on load. Everything toggled by `hidden` in this app
+   depends on this rule. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  background: #e5e5e6;
+  color: var(--ink);
+  font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+/* ================================================================
+   CONTROL PANEL
+   ================================================================ */
+
+.panel {
+  position: sticky;
+  top: 0;
+  width: 330px;
+  flex: none;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 16px 18px 18px;
+  background: var(--panel-bg);
+  border-right: 1px solid #d4d4d8;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand h1 { font-size: 17px; margin: 0; }
+.brand-sub { margin: 2px 0 12px; font-size: 11.5px; color: var(--muted); }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 16px;
+  background: #e4e4e7;
+  border-radius: 8px;
+}
+.tabs button {
+  flex: 1;
+  padding: 6px 4px;
+  font: 600 12.5px "Segoe UI", system-ui, sans-serif;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tabs button.on { color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+
+.tab { display: none; }
+.tab.on { display: block; }
+
+.field { display: block; margin-bottom: 15px; }
+.field > span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.field > span em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.row-2 { display: flex; gap: 10px; }
+.row-2 > * { flex: 1; min-width: 0; }
+
+select,
+input[type="text"],
+input[type="number"],
+input[type="search"] {
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  border: 1px solid #b8b8bd;
+  border-radius: 5px;
+  background: #fff;
+}
+input[type="search"] { margin-bottom: 6px; }
+
+.seed-row { display: flex; gap: 6px; }
+.seed-row button {
+  flex: none;
+  padding: 0 12px;
+  font: inherit;
+  border: 1px solid #b8b8bd;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+.seed-row button:hover { background: #ececee; }
+
+/* ---- template picker ---- */
+
+.tpl-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.mini {
+  padding: 3px 9px;
+  font: 500 11px "Segoe UI", system-ui, sans-serif;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid #d9d9dd;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mini:hover { color: var(--ink); border-color: #b8b8bd; }
+
+.tpl {
+  display: block;
+  position: relative;
+  padding: 8px 10px 8px 30px;
+  margin-bottom: 5px;
+  border: 1px solid #d9d9dd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.tpl.on { border-color: var(--accent); background: #eff4ff; }
+.tpl input[type="checkbox"] { position: absolute; left: 9px; top: 11px; }
+.tpl-name { display: block; font-size: 13px; font-weight: 600; }
+.tpl-name em {
+  float: right;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.tpl-desc { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.tpl-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tpl-count input { width: 62px; padding: 2px 6px; font-size: 12px; }
+
+/* Without this the recycling controls feel inert - it shows the query working. */
+.pool-readout {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid #d9d9dd;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin: -4px 0 16px;
+  line-height: 1.5;
+}
+.pool-readout b { color: var(--ink); }
+.pool-readout i { font-style: normal; }
+.warnish { color: #a16207; }
+
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 16px; }
+.check.tight { margin-bottom: 7px; }
+.check input { flex: none; }
+.check span em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- line style picker: the preview IS the explanation ---- */
+
+.line-choice { display: flex; flex-direction: column; gap: 6px; }
+.line-choice label {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  grid-template-areas: "radio name" "radio prev" "radio hint";
+  gap: 2px 8px;
+  align-items: center;
+  padding: 9px 11px;
+  background: #fff;
+  border: 1px solid #d9d9dd;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.line-choice input { grid-area: radio; margin: 0; }
+.line-choice b { grid-area: name; font-size: 13px; }
+.line-choice small { grid-area: hint; font-size: 11px; color: var(--muted); }
+.line-choice label:has(input:checked) { border-color: var(--accent); background: #eff4ff; }
+
+.prev {
+  grid-area: prev;
+  display: block;
+  height: 22px;
+  margin: 3px 0 2px;
+  background-repeat: no-repeat;
+}
+.prev-solid {
+  background-image: linear-gradient(#6b6577, #6b6577);
+  background-size: 100% 1.6px;
+  background-position: 0 100%;
+}
+.prev-dotted {
+  background-image: radial-gradient(circle, #6b6577 1.15px, transparent 1.35px);
+  background-repeat: repeat-x;
+  background-size: 7px 7px;
+  background-position: left bottom;
+}
+.prev-hand {
+  background-image:
+    linear-gradient(#c9c4d2, #c9c4d2),
+    repeating-linear-gradient(to right, #b3adbd 0 4px, transparent 4px 9px),
+    linear-gradient(#6b6577, #6b6577),
+    linear-gradient(#c9c4d2, #c9c4d2);
+  background-size: 100% 1px, 100% 1.2px, 100% 1.8px, 100% 1px;
+  background-position: 0 0, 0 40%, 0 75%, 0 100%;
+}
+
+/* ---- colour customisation ---- */
+
+.theme-grid { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  background: #fff;
+  border: 1px solid #d9d9dd;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.theme-row input[type="color"] {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  flex: none;
+  border: 1px solid #c9c9cf;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+input[disabled] { background: #f2f2f4; color: var(--muted); }
+
+/* ---- drop target ---- */
+
+.drop-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 18px 14px;
+  margin-bottom: 12px;
+  text-align: center;
+  background: #fff;
+  border: 2px dashed #c3bed0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.drop-target:hover { border-color: var(--accent); }
+.drop-target b { font-size: 13px; }
+.drop-target span, .drop-target small { font-size: 11.5px; color: var(--muted); }
+.linkish {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- buttons ---- */
+
+.panel-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #d4d4d8;
+}
+
+.primary {
+  width: 100%;
+  padding: 10px;
+  font: 600 14px "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.primary:hover { background: #1b40b8; }
+
+.ghost {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px;
+  font: 500 12.5px "Segoe UI", system-ui, sans-serif;
+  color: var(--muted);
+  background: none;
+  border: 1px solid #cfcfd5;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ghost:hover { color: var(--ink); background: #fff; }
+
+.secondary {
+  width: 100%;
+  padding: 7px;
+  margin-bottom: 8px;
+  font: 600 12.5px "Segoe UI", system-ui, sans-serif;
+  color: var(--accent);
+  background: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.secondary:hover { background: #eff4ff; }
+.secondary.danger { color: #b91c1c; border-color: #f0b4b4; }
+.secondary.danger:hover { background: #fef2f2; }
+
+.hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin: 10px 0 0; }
+.hint.tight { margin: 8px 0; }
+.hint code { font-size: 11px; background: #e9e9ee; padding: 1px 4px; border-radius: 3px; }
+
+/* ---- bank builder ---- */
+
+.authoring {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #d4d4d8;
+}
+.authoring summary {
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.authoring summary em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 5px;
+  vertical-align: 1px;
+}
+.authoring textarea,
+#bb-json {
+  width: 100%;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+  font: 11.5px/1.45 "Consolas", "Courier New", monospace;
+  border: 1px solid #b8b8bd;
+  border-radius: 5px;
+  background: #fff;
+  resize: vertical;
+}
+
+#bb-report { margin-top: 10px; font-size: 11.5px; }
+#bb-report textarea { width: 100%; }
+.bb-pass { color: #15803d; margin: 0 0 6px; }
+.bb-fail { color: #b91c1c; margin: 0 0 6px; }
+.bb-warn { color: #a16207; background: #fefce8; border-radius: 4px; padding: 5px 7px; margin: 0 0 6px; }
+.bb-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.bb-list li {
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: #fff;
+  border-left: 3px solid #fca5a5;
+  border-radius: 4px;
+}
+.bb-list q { display: block; color: var(--ink); }
+.bb-list span { display: block; color: var(--muted); margin-top: 2px; }
+
+/* ================================================================
+   STAGE
+   ================================================================ */
+
+.stage { flex: 1; min-width: 0; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 16px;
+  background: rgba(238, 238, 240, .94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #d4d4d8;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.count-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.preset-row { display: flex; align-items: center; gap: 5px; }
+.preset-row select { width: auto; max-width: 190px; padding: 4px 7px; font-size: 12px; }
+.zoom { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.zoom input { width: 130px; }
+.zoom output { width: 38px; text-align: right; }
+
+.pages {
+  --zoom: .6;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.empty { color: var(--muted); padding-top: 40px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: 60ch;
+  padding: 10px 18px;
+  font-size: 13px;
+  color: #fff;
+  background: #27242c;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+.toast.bad { background: #b91c1c; }
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 78, 216, .18);
+  backdrop-filter: blur(2px);
+}
+.veil div {
+  padding: 26px 44px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  background: #fff;
+  border: 3px dashed var(--accent);
+  border-radius: 16px;
+}
+
+/* ================================================================
+   THE SHEET
+   ================================================================ */
+
+/* Font presets, applied to .pages by the picker. All three keep a
+   single-storey 'a' and 'g' in the body face - that is the one property
+   worth protecting when someone changes the look. */
+.font-friendly { --sheet-font: "Andika", "Century Gothic", sans-serif;
+                 --fun-font: "Comic Neue", "Andika", sans-serif; }
+.font-calm     { --sheet-font: "Andika", "Century Gothic", sans-serif;
+                 --fun-font: "Andika", "Century Gothic", sans-serif; }
+.font-geometric{ --sheet-font: "Century Gothic", "Questrial", "Verdana", sans-serif;
+                 --fun-font: "Century Gothic", "Questrial", "Verdana", sans-serif; }
+
+/* Body text scale. Younger classes need bigger type as much as they need
+   bigger lines, and the two are set separately because a class can need one
+   without the other. */
+.text-sm { --sheet-fs: 11.5pt; }
+.text-md { --sheet-fs: 12.5pt; }
+.text-lg { --sheet-fs: 14pt; }
+
+/* Writing-rule geometry. --line-h is the full height of one ruled line,
+   including the descender zone in handwriting mode. */
+.linesize-sm { --line-h: 9mm; }
+.linesize-md { --line-h: 11mm; }
+.linesize-lg { --line-h: 14mm; }
+.linesize-xl { --line-h: 18mm; }
+
+.sheet {
+  --rule: #6b6577;
+  --rule-mid: #b3adbd;
+  --rule-soft: #c9c4d2;
+  --trace: #cfcad6;
+
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sheet-font);
+  font-size: var(--sheet-fs, 12.5pt);
+  line-height: 1.55;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  overflow: hidden;
+  zoom: var(--zoom);
+}
+
+.paper-letter .sheet { width: 216mm; min-height: 279mm; }
+.paper-letter .sheet-inner { min-height: 279mm; }
+
+/* Marked by app.js when the content is taller than the paper. A sheet that
+   silently spills a second page holding nothing but the star rating is the
+   kind of thing you only notice after printing thirty of them. Screen only -
+   it must never print. */
+.sheet.overflowing::after {
+  content: "Runs onto a second page — use fewer items, or a smaller line height.";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 6px 14px;
+  font: 600 10pt "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  background: #b91c1c;
+  border-radius: 10px 0 0 0;
+}
+
+/* Colour-coded by skill: a child can tell at a glance what kind of activity
+   this is, and a teacher can find one sheet in a stack of thirty. */
+.theme-vocabulary { --theme: #0d7d74; --theme-2: #35b8a5; --theme-soft: #e6f7f4; }
+.theme-grammar    { --theme: #6d4bc7; --theme-2: #a78bfa; --theme-soft: #f0ebfe; }
+.theme-phonics    { --theme: #d2541b; --theme-2: #fb923c; --theme-soft: #fff0e4; }
+.theme-writing    { --theme: #1d4ed8; --theme-2: #60a5fa; --theme-soft: #e8efff; }
+.theme-handwriting{ --theme: #b02a6b; --theme-2: #f472b6; --theme-soft: #fdecf5; }
+
+/* Ink modes. Low ink keeps every border and rule but drops the large filled
+   areas; black and white also flattens the hues, for a school photocopier. */
+.ink-low .sheet { --theme-soft: #fff; }
+.ink-low .sheet::before { height: 3mm; }
+.ink-bw .sheet {
+  --theme: #3a3a3a;
+  --theme-2: #8a8a8a;
+  --theme-soft: #f1f1f1;
+  --rule: #555;
+}
+.ink-bw .answer,
+.ink-bw .tile.filled,
+.ink-bw .sort-cell.answer,
+.ink-bw .find-word.hit,
+.ink-bw .cw-letter { color: #000; }
+.ink-bw .key-flag { background: #3a3a3a; }
+
+/* Full-bleed colour band across the top of every sheet. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 9mm;
+  background: linear-gradient(100deg, var(--theme), var(--theme-2));
+}
+
+.sheet-inner {
+  position: relative;
+  min-height: 297mm;
+  padding: 17mm 14mm 12mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- header ---- */
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--theme-soft);
+  border-radius: 16px;
+  padding: 8px 14px;
+}
+
+.head-main { display: flex; align-items: center; gap: 10px; }
+.head-icon {
+  width: 34px; height: 34px;
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17pt;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+}
+.head-text { display: flex; flex-direction: column; line-height: 1.25; }
+.head-text b { font-size: 11pt; color: var(--theme); }
+.head-text i { font-style: normal; font-size: 8.5pt; color: var(--muted); white-space: nowrap; }
+
+.meta { display: flex; gap: 7px; }
+.pill {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  background: #fff;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 8.5pt;
+  color: var(--muted);
+}
+.pill i {
+  display: inline-block;
+  width: 76px;
+  height: 11px;
+  background-image: linear-gradient(var(--rule-mid), var(--rule-mid));
+  background-repeat: no-repeat;
+  background-size: 100% 1.2px;
+  background-position: 0 100%;
+}
+.pill i.short { width: 42px; }
+
+.key-flag {
+  font-family: var(--fun-font);
+  font-weight: 700;
+  letter-spacing: .06em;
+  font-size: 10pt;
+  color: #fff;
+  background: #c2410c;
+  border-radius: 999px;
+  padding: 4px 16px;
+}
+.sheet.is-key .sheet-body { background: #fffdfa; }
+
+/* ---- title ---- */
+
+.title-row { display: flex; align-items: center; gap: 12px; margin: 16px 0 10px; }
+.title-icon {
+  width: 40px; height: 40px;
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19pt;
+  background: var(--theme-soft);
+  border: 2px solid var(--theme);
+  border-radius: 12px;
+}
+.title-row h1 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--fun-font);
+  font-size: 20pt;
+  line-height: 1.15;
+  color: var(--theme);
+}
+.domain-chip {
+  flex: none;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--theme);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.instructions {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  font-size: .88em;
+  background: #fbfaff;
+  border: 2px dashed var(--hair);
+  border-radius: 12px;
+}
+.ins-icon { font-size: 12pt; line-height: 1.3; }
+
+.sheet-body { flex: 1; }
+
+/* ---- footer ---- */
+
+.bonus {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 11px 15px;
+  font-size: .84em;
+  background: #fffdf5;
+  border: 2px dashed var(--theme);
+  border-radius: 14px;
+}
+.bonus-label {
+  flex: none;
+  font-family: var(--fun-font);
+  font-size: 10.5pt;
+  color: var(--theme);
+}
+
+.sheet-foot { margin-top: 14px; }
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--theme-soft);
+  border-radius: 14px;
+}
+.stars-label { font-family: var(--fun-font); font-size: 11pt; color: var(--theme); }
+.star { font-size: 20pt; line-height: 1; color: var(--theme); }
+.stars-hint { font-size: 8.5pt; color: var(--muted); margin-left: 2px; }
+.key-note { font-family: var(--fun-font); font-size: 10.5pt; color: #c2410c; background: #fff1e8; }
+
+.foot-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  padding: 0 4px;
+  font-size: 8.5pt;
+  color: var(--muted);
+}
+.foot-meta .seed { margin-right: 10px; }
+.note-text { font-style: italic; }
+
+/* ================================================================
+   WRITING LINES  -  the setting that changes every sheet at once
+   ================================================================ */
+
+/* A ruled line is a block with its rules painted as backgrounds rather than
+   borders: Chromium rasterises a `dotted` border into uneven clumps when it
+   prints, and a border cannot draw four rules at different heights at all.
+   Backgrounds render identically on screen and on paper. */
+.write-line {
+  height: var(--line-h, 11mm);
+  margin-top: 4px;
+  display: flex;
+  align-items: flex-end;
+  background-repeat: no-repeat;
+}
+
+/* SOLID - one firm rule to write on. The default, because it is what most
+   exercise books use and what most teachers asked for. */
+.line-solid .write-line {
+  background-image: linear-gradient(var(--rule), var(--rule));
+  background-size: 100% 1.6px;
+  background-position: 0 100%;
+  padding-bottom: 3px;
+}
+
+/* DOTTED - a lighter guide, less visually heavy on a busy page. */
+.line-dotted .write-line {
+  background-image: radial-gradient(circle, var(--rule-mid) 1.15px, transparent 1.35px);
+  background-repeat: repeat-x;
+  background-size: 7px 7px;
+  background-position: left bottom;
+  padding-bottom: 3px;
+}
+
+/* HANDWRITING - proper primary ruling. Three rules per line:
+     top      (soft)   where tall letters like b, d, h reach
+     midline  (dashed) where x-height letters stop: a, c, e, o
+     baseline (firm)   what every letter sits on
+   and then clear space below the baseline for the descenders of g, j, p, q, y.
+
+   There is deliberately NO fourth rule at the bottom. On ruled paper the
+   descender space is closed by the NEXT line's top rule, and drawing both
+   prints two hairlines a couple of pixels apart, which reads as a smudged
+   double line and gives a child two different lines to aim at. Stacked lines
+   therefore also share their edge - see the margin rule below. */
+.line-hand .write-line {
+  background-image:
+    linear-gradient(var(--rule-soft), var(--rule-soft)),
+    repeating-linear-gradient(to right, var(--rule-mid) 0 4px, transparent 4px 9px),
+    linear-gradient(var(--rule), var(--rule));
+  background-size: 100% 1px, 100% 1.2px, 100% 1.8px;
+  background-position: 0 0, 0 45%, 0 78%;
+  /* Sit written text on the baseline, with the descender zone below it. */
+  padding-bottom: calc(var(--line-h, 11mm) * .22);
+}
+/* Consecutive rules butt together, so one line's top rule closes the
+   descender space of the line above it. */
+.line-hand .write-line + .write-line { margin-top: 0; }
+
+/* The grey word a child traces over on the first line.
+   Sized so the x-height of the face fills the midline-to-baseline band, which
+   is what makes the guide mean anything: the band here is 33% of the line
+   (45% to 78%), and both worksheet faces sit at roughly x-height = 0.53em, so
+   0.33 / 0.53 = 0.62. Undersize it and the child traces letters that do not
+   reach the midline they are being taught to aim at. */
+.trace {
+  padding-left: 4mm;
+  font-family: var(--fun-font);
+  font-size: calc(var(--line-h, 11mm) * .62);
+  line-height: 1;
+  color: var(--trace);
+  letter-spacing: .06em;
+}
+
+/* Inline gaps inside a sentence. These always get a single rule - four rules
+   inside a line of running text would be unreadable. */
+.blank {
+  display: inline-block;
+  min-width: 130px;
+  height: 1.05em;
+  vertical-align: -.15em;
+  /* Breathing room, or the rule collides with the words either side. */
+  margin: 0 5px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1.6px;
+  background-image: linear-gradient(var(--rule), var(--rule));
+}
+.line-dotted .blank {
+  background-image: radial-gradient(circle, var(--rule-mid) 1.15px, transparent 1.35px);
+  background-repeat: repeat-x;
+  background-size: 7px 7px;
+}
+.blank.wide { min-width: 190px; }
+
+.answer { color: #c2410c; font-weight: 700; }
+
+/* ================================================================
+   SHARED WORKSHEET PARTS
+   ================================================================ */
+
+.word-bank {
+  position: relative;
+  border: 2.5px dashed var(--theme);
+  border-radius: 16px;
+  background: var(--theme-soft);
+  padding: 17px 16px 13px;
+  margin: 0 0 22px;
+}
+.word-bank-label {
+  position: absolute;
+  top: -11px;
+  left: 18px;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--theme);
+  border-radius: 999px;
+  padding: 2px 13px;
+}
+.word-bank-words { display: flex; flex-wrap: wrap; gap: 8px; font-size: .95em; }
+.word-bank-words span {
+  background: #fff;
+  border: 1.5px solid var(--theme);
+  border-radius: 999px;
+  padding: 2px 14px;
+}
+
+/* Numbered circles instead of plain digits. */
+.q-list { list-style: none; margin: 0; padding: 0; counter-reset: q; }
+.q-list > li {
+  counter-increment: q;
+  position: relative;
+  padding-left: 36px;
+  min-height: 26px;
+}
+.q-list > li::before {
+  content: counter(q);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #fff;
+  background: var(--theme);
+  border-radius: 50%;
+}
+.q-list.spaced > li { margin-bottom: 15px; }
+.q-list.spaced-tight > li { margin-bottom: 8px; }
+/* An item that already contains a ruled line does not need a large gap after
+   it as well - the line is the gap. Without this, ten line-bearing items
+   overshoot A4 by a few millimetres and spill a near-empty second page. */
+.q-list.spaced > li:has(.write-line) { margin-bottom: 6px; }
+
+/* Two-column answer lines - alphabetical order, spelling tests, syllables. */
+.q-list.two-up {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 26px;
+}
+
+/* Scrambled words read as cut-out cards to be rearranged. */
+.scramble { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
+.scramble span {
+  background: #fafafa;
+  border: 1.5px dashed #b3adbd;
+  border-radius: 9px;
+  padding: 1px 11px;
+}
+.scramble em { display: none; } /* pills replace the "/" separators */
+
+.scope { color: var(--theme); font-weight: 700; }
+
+.wrong-sentence { font-style: italic; }
+.plain-sentence { font-style: normal; color: #3f3a48; }
+
+.err-label {
+  display: inline-block;
+  margin-left: 9px;
+  padding: 1px 10px;
+  font-size: 9pt;
+  color: var(--muted);
+  background: #f3f1f6;
+  border-radius: 999px;
+}
+
+/* "Choose the correct sentence" - three versions, one right. */
+.options { display: flex; flex-direction: column; gap: 5px; }
+.option { display: flex; align-items: flex-start; gap: 9px; }
+.option-letter {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5pt;
+  color: var(--theme);
+  border: 1.5px solid var(--theme);
+  border-radius: 50%;
+}
+
+/* Letter tiles - shared by word scramble and missing letters. */
+.tile-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.tile {
+  width: 9mm;
+  height: 9mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .95em;
+  background: var(--theme-soft);
+  border: 1.5px solid var(--theme);
+  border-radius: 7px;
+}
+.tile.plain { background: #fff; border-color: var(--hair); }
+.tile.blank-tile { background: #fff; border-style: dashed; }
+.tile.filled { background: var(--theme-soft); color: #c2410c; font-weight: 700; }
+
+.clue-row { display: flex; align-items: baseline; gap: 10px; margin-top: 5px; }
+.clue { font-size: .8em; color: var(--muted); font-style: italic; }
+
+/* Word + meaning, then room to write. */
+.prompt-word {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.02em;
+}
+.prompt-word .pos { font-weight: 400; font-size: .8em; color: var(--muted); }
+
+.odd-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.odd-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 14px 4px 5px;
+  font-size: .95em;
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+}
+
+.find-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+.find-word {
+  padding: 7px 15px;
+  text-align: center;
+  font-size: .98em;
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+}
+.find-word.hit { border-color: var(--theme); background: var(--theme-soft); color: #c2410c; font-weight: 700; }
+
+.note { font-size: .8em; color: var(--muted); margin: 0 0 12px; }
+.big-note {
+  padding: 22px 24px;
+  font-size: .95em;
+  background: #fffbeb;
+  border: 2px dashed #fcd34d;
+  border-radius: 14px;
+  color: #92400e;
+}
+
+.two-col { display: flex; gap: 22px; align-items: flex-start; }
+.match-table { border-collapse: separate; border-spacing: 0 5px; width: 100%; }
+.match-table td { padding: 4px 4px; vertical-align: middle; }
+.match-table .num { width: 24px; color: var(--muted); font-size: .8em; }
+.match-table .box {
+  width: 30px; height: 30px;
+  border: 2px solid var(--theme);
+  border-radius: 8px;
+  background: var(--theme-soft);
+  text-align: center;
+}
+.match-table .term { font-weight: 600; }
+.match-table .pos { font-weight: 400; font-size: .78em; color: var(--muted); }
+.match-table.defs td { font-size: .88em; }
+.match-table.defs tr:nth-child(odd) td { background: #faf9fc; }
+.match-table.defs tr td:first-child { border-radius: 8px 0 0 8px; }
+.match-table.defs tr td:last-child { border-radius: 0 8px 8px 0; padding-right: 8px; }
+
+.ws-grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+  margin: 0 auto 18px;
+  padding: 8px;
+  background: var(--theme-soft);
+  border-radius: 16px;
+}
+.ws-grid td {
+  width: 8.6mm;
+  height: 8.6mm;
+  text-align: center;
+  vertical-align: middle;
+  font-size: .92em;
+  font-family: "Consolas", "Courier New", monospace;
+  background: #fff;
+  border-radius: 5px;
+}
+.ws-grid td.hit { font-weight: 700; color: #fff; background: var(--theme); }
+.ws-grid td.miss { color: #bdb8c6; }
+
+.ws-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  font-size: .84em;
+  letter-spacing: .04em;
+}
+.ws-words span {
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.sort-table { border-collapse: separate; border-spacing: 6px; width: 100%; }
+.sort-table th {
+  background: var(--theme);
+  color: #fff;
+  border-radius: 12px;
+  padding: 7px;
+  font-family: var(--fun-font);
+  font-size: 1.2em;
+  letter-spacing: .04em;
+}
+.sort-cell {
+  height: 13mm;
+  text-align: center;
+  font-size: .95em;
+  background: var(--theme-soft);
+  border-radius: 10px;
+}
+.sort-cell.answer { color: #c2410c; }
+
+/* ---- crossword ---- */
+
+.cw-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
+.cw {
+  --cw-cell: 8.4mm;
+  display: grid;
+  justify-content: center;
+}
+.cw-void,
+.cw-cell { height: var(--cw-cell); }
+.cw-void { background: transparent; }
+.cw-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  /* An outline, not a border: outlines take no layout space, so two
+     neighbouring squares draw their shared edge in exactly the same place
+     instead of stacking into a double-thick line. */
+  outline: 1.3px solid var(--theme);
+  outline-offset: -1.3px;
+}
+.cw-num {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  font-size: 6.5pt;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--theme);
+}
+.cw-letter { font-size: .95em; font-weight: 700; color: #c2410c; }
+
+.cw-columns { display: flex; gap: 24px; align-items: flex-start; }
+.cw-clues { flex: 1; }
+.cw-clues h3 {
+  margin: 0 0 6px;
+  font-family: var(--fun-font);
+  font-size: 1.05em;
+  color: var(--theme);
+}
+.cw-clues ol { list-style: none; margin: 0; padding: 0; font-size: .82em; line-height: 1.5; }
+.cw-clues li { margin-bottom: 4px; }
+.cw-len { color: var(--muted); }
+
+/* ---- syllables ---- */
+
+.syl-item { display: flex; align-items: center; gap: 10px; }
+.syl-word { flex: 1; }
+.syl-box {
+  width: 11mm;
+  height: 11mm;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  border: 2px solid var(--theme);
+  border-radius: 8px;
+  background: var(--theme-soft);
+}
+
+/* ---- handwriting ---- */
+
+.hw-list > li { margin-bottom: 10px; }
+.hw-model {
+  font-family: var(--fun-font);
+  font-size: 1.25em;
+  color: var(--theme);
+  letter-spacing: .04em;
+  margin-bottom: 2px;
+}
+
+/* ---- read and draw ---- */
+
+.draw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.draw-box {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--theme);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.draw-caption {
+  padding: 8px 12px;
+  font-size: .82em;
+  background: var(--theme-soft);
+  border-bottom: 2px solid var(--theme);
+}
+.draw-frame { flex: 1; min-height: 44mm; background: #fff; }

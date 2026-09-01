@@ -1,0 +1,78 @@
+/* Print overrides. Loaded with media="print" so screen layout stays untouched.
+   The whole point of the prototype is that these rules are the real
+   deliverable - a browser "Save as PDF" here is the same output a headless
+   Chromium would produce server-side later.
+
+   @page itself lives in index.html, because the paper size is a control and a
+   class cannot switch an at-rule. */
+
+body {
+  display: block;
+  background: #fff;
+}
+
+.panel,
+.topbar,
+.toast,
+.veil { display: none !important; }
+
+/* The overflow warning is advice to the teacher at the preview stage. It is
+   not part of the worksheet and must never reach paper. */
+.sheet.overflowing::after { display: none !important; content: none !important; }
+
+.stage { width: 100%; }
+
+.pages {
+  display: block;
+  padding: 0;
+  gap: 0;
+}
+
+.sheet {
+  /* Screen zoom must not follow the sheet onto paper. */
+  zoom: 1;
+  width: 210mm;
+  min-height: 297mm;
+  box-shadow: none;
+  margin: 0;
+  page-break-after: always;
+  break-after: page;
+}
+
+.paper-letter .sheet {
+  width: 216mm;
+  min-height: 279mm;
+}
+
+.sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+/* Every tint, band and chip is load-bearing here - the sheets are colour-coded
+   by skill, and a writing rule that does not print is not a worksheet - so
+   force them through even when the browser is set to drop background
+   graphics. Sheets still read correctly on a greyscale printer: the colours
+   become distinct greys and nothing relies on hue alone. */
+.sheet,
+.sheet *,
+.sheet::before {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Never split a question, a grid or a sort table across two pages. */
+.q-item,
+.bonus,
+.word-bank,
+.ws-grid,
+.sort-table,
+.instructions,
+.sheet-foot,
+.draw-box,
+.cw-wrap,
+.hw-item,
+.match-table tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}

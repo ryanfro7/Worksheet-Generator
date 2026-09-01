@@ -1,0 +1,24 @@
+# Only needed for tools/bank-builder.mjs. The worksheet app itself has no build
+# step and no dependencies - index.html runs straight from disk.
+node_modules/
+package-lock.json
+
+# Rendered worksheets. Regenerate with tools/render.mjs; don't version the output.
+tools/out/
+
+# Contains this machine's Google Drive path. Copy config.example.json instead.
+tools/config.json
+
+# Never commit these. The SDK reads credentials from the environment.
+.env
+.env.*
+*.pem
+*-service-account*.json
+credentials.json
+
+# Google Drive OAuth: this machine keys, not the project's.
+tools/google-credentials.json
+tools/google-token.json
+
+.DS_Store
+Thumbs.db

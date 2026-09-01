@@ -1,0 +1,22 @@
+{
+  "name": "kke-worksheet-generator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Worksheet generator. The browser app needs no build step - open index.html. Dependencies are only for tools/bank-builder.mjs (Claude API) and tools/test (jsdom).",
+  "scripts": {
+    "bank": "node tools/bank-builder.mjs",
+    "render": "node tools/render.mjs",
+    "test": "node tools/test/checkdata.cjs && node tools/test/checkrender.cjs && node tools/test/checkimport.cjs && node tools/test/checkapp.cjs && node tools/test/checkcustom.cjs && node tools/test/checkdrive.cjs",
+    "test:fit": "node tools/test/checkfit.cjs",
+    "drive": "node tools/render.mjs --drive"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.72.0",
+    "googleapis": "^178.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "jsdom": "^30.0.1"
+  }
+}

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KKE Worksheet Generator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230d7d74%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-family=%22Georgia,serif%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>W</text></svg>">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <!-- Paper size is a control, and @page cannot be switched with a class,
+       so app.js rewrites this one rule instead. -->
+  <style id="page-rule">@page { size: A4 portrait; margin: 0; }</style>
+  <!-- Filled by app.js when the skill colours are customised. -->
+  <style id="theme-rule"></style>
+</head>
+<body>
+
+<aside class="panel">
+  <header class="brand">
+    <h1>Worksheet Generator</h1>
+    <p class="brand-sub" id="brand-sub">KKE &middot; English</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="build" class="on">Build</button>
+    <button type="button" data-tab="look">Look</button>
+    <button type="button" data-tab="custom">Custom</button>
+    <button type="button" data-tab="bank">Bank</button>
+  </nav>
+
+  <!-- ============================ BUILD ============================ -->
+  <section class="tab on" id="tab-build">
+
+    <div class="row-2">
+      <label class="field">
+        <span>Level</span>
+        <select id="level"></select>
+      </label>
+      <label class="field">
+        <span>Unit</span>
+        <select id="unit"></select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Recycle earlier units <em>drives spiral review</em></span>
+      <select id="recycle">
+        <option value="0">This unit only</option>
+        <option value="1">+ the previous unit</option>
+        <option value="2">+ the previous 2 units</option>
+        <option value="3">+ the previous 3 units</option>
+        <option value="5">+ the previous 5 units</option>
+        <option value="9">+ the previous 9 units</option>
+        <option value="all">Everything taught so far</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Difficulty ceiling</span>
+      <select id="difficulty">
+        <option value="1">1 &mdash; easiest only</option>
+        <option value="2">1&ndash;2</option>
+        <option value="3">1&ndash;3 &mdash; all</option>
+      </select>
+    </label>
+
+    <div class="pool-readout" id="pool"></div>
+
+    <div class="field">
+      <span>Worksheet types <em id="tpl-count"></em></span>
+      <input id="tpl-search" type="search" placeholder="Filter by name or skill&hellip;" autocomplete="off">
+      <div class="tpl-tools">
+        <button type="button" class="mini" data-pick="all">All</button>
+        <button type="button" class="mini" data-pick="none">None</button>
+        <button type="button" class="mini" data-pick="Vocabulary">Vocab</button>
+        <button type="button" class="mini" data-pick="Grammar">Grammar</button>
+        <button type="button" class="mini" data-pick="Phonics">Phonics</button>
+        <button type="button" class="mini" data-pick="Writing">Writing</button>
+        <button type="button" class="mini" data-pick="Handwriting">Handwriting</button>
+      </div>
+      <div id="templates"></div>
+    </div>
+
+    <label class="field">
+      <span>Items per sheet <em>a type can override this</em></span>
+      <input id="count" type="number" min="2" max="24" step="1">
+    </label>
+
+    <label class="field">
+      <span>Seed <em>same seed = same sheet</em></span>
+      <span class="seed-row">
+        <input id="seed" type="text" spellcheck="false">
+        <button id="reseed" type="button" title="New random seed">New</button>
+      </span>
+    </label>
+
+    <label class="check">
+      <input id="showKeys" type="checkbox">
+      <span>Include answer keys</span>
+    </label>
+
+    <label class="field" id="keyorder-field">
+      <span>Where the keys go</span>
+      <select id="keyOrder">
+        <option value="end">All at the end</option>
+        <option value="after">After each worksheet</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- ============================ LOOK ============================= -->
+  <section class="tab" id="tab-look">
+
+    <div class="field">
+      <span>Writing lines <em>what children write on</em></span>
+      <div class="line-choice" id="lineStyle">
+        <label><input type="radio" name="lineStyle" value="solid">
+          <b>Solid</b><i class="prev prev-solid"></i><small>one firm rule</small></label>
+        <label><input type="radio" name="lineStyle" value="hand">
+          <b>Handwriting</b><i class="prev prev-hand"></i><small>top, dashed middle, baseline, descender</small></label>
+        <label><input type="radio" name="lineStyle" value="dotted">
+          <b>Dotted</b><i class="prev prev-dotted"></i><small>light guide</small></label>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Line height</span>
+      <select id="lineSize">
+        <option value="sm">Small &mdash; older classes</option>
+        <option value="md">Medium</option>
+        <option value="lg">Large</option>
+        <option value="xl">Extra large &mdash; early years</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Text size</span>
+      <select id="textSize">
+        <option value="sm">Small</option>
+        <option value="md">Medium</option>
+        <option value="lg">Large</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Worksheet font</span>
+      <select id="font">
+        <option value="friendly">Friendly &mdash; Andika + Comic Neue</option>
+        <option value="calm">Calm &mdash; Andika throughout</option>
+        <option value="geometric">Geometric &mdash; Century Gothic</option>
+      </select>
+    </label>
+
+    <div class="row-2">
+      <label class="field">
+        <span>Colour</span>
+        <select id="ink">
+          <option value="colour">Full colour</option>
+          <option value="low">Low ink</option>
+          <option value="bw">Black &amp; white</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Paper</span>
+        <select id="paper">
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="check">
+      <input id="fitPage" type="checkbox">
+      <span>Keep each worksheet to one page <em>trims items that will not fit</em></span>
+    </label>
+
+    <div class="field">
+      <span>Show on every sheet</span>
+      <label class="check tight"><input id="showNames" type="checkbox"><span>Name, class and date</span></label>
+      <label class="check tight"><input id="showBonus" type="checkbox"><span>Fast-finisher bonus</span></label>
+      <label class="check tight"><input id="showStars" type="checkbox"><span>Self-assessment stars</span></label>
+      <label class="check tight"><input id="showSeed" type="checkbox"><span>Seed in the footer</span></label>
+    </div>
+
+    <label class="field">
+      <span>Footer note <em>optional</em></span>
+      <input id="note" type="text" placeholder="Miss Chen &middot; homework, due Friday">
+    </label>
+  </section>
+
+  <!-- =========================== CUSTOM ============================ -->
+  <section class="tab" id="tab-custom">
+
+    <div class="field">
+      <span>Your school <em>printed on every sheet</em></span>
+      <div class="row-2">
+        <input id="c-school" type="text" placeholder="KKE">
+        <input id="c-course" type="text" placeholder="English">
+      </div>
+    </div>
+
+    <details class="authoring" open>
+      <summary>This level</summary>
+      <div class="row-2">
+        <label class="field"><span>Shown as</span><input id="c-level-label" type="text" placeholder="Level 3"></label>
+        <label class="field"><span>Nickname</span><input id="c-level-name" type="text" placeholder="Explorers"></label>
+      </div>
+      <label class="field"><span>Ages</span><input id="c-level-ages" type="text" placeholder="7-9"></label>
+      <button id="c-save-house" class="secondary" type="button">Save the current look as this level's house style</button>
+      <p class="hint tight">Stores the line style, sizes, item count and difficulty you have set now, so this level always opens that way.</p>
+    </details>
+
+    <details class="authoring" open>
+      <summary>This unit</summary>
+      <label class="field"><span>Title</span><input id="c-unit-title" type="text"></label>
+      <label class="field"><span>Big question <em>printed in the footer</em></span><input id="c-unit-bq" type="text"></label>
+      <label class="field"><span>Icon <em>one emoji</em></span><input id="c-unit-icon" type="text" maxlength="4"></label>
+    </details>
+
+    <details class="authoring" open>
+      <summary>Colours</summary>
+      <p class="hint tight">One colour per skill. The band, chips, borders and tints are all derived from it.</p>
+      <div id="c-themes" class="theme-grid"></div>
+      <button id="c-theme-reset" class="secondary" type="button">Back to the default colours</button>
+    </details>
+  </section>
+
+  <!-- ============================ BANK ============================= -->
+  <section class="tab" id="tab-bank">
+
+    <div class="drop-target" id="drop">
+      <b>Drop a .json file here</b>
+      <span>or <button type="button" class="linkish" id="pick-file">choose a file</button></span>
+      <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+      <small>A unit pack, a batch of sentences, or a whole course export.</small>
+    </div>
+
+    <div class="row-2">
+      <button id="export" class="secondary" type="button">Export course</button>
+      <button id="reset" class="secondary danger" type="button">Reset to built-in</button>
+    </div>
+    <p class="hint tight" id="store-note"></p>
+
+    <details class="authoring" open>
+      <summary>Bank builder <em>AI</em></summary>
+
+      <p class="hint tight">
+        Builds a prompt, you run it in any chat, you paste the JSON back. It is
+        checked before anything reaches a worksheet. Nothing is added unless it
+        passes.
+      </p>
+
+      <label class="field">
+        <span>What to generate</span>
+        <select id="bb-mode">
+          <option value="sentences">More practice for a target I already have</option>
+          <option value="unit">A whole new unit, from scratch</option>
+        </select>
+      </label>
+
+      <div id="bb-sentence-fields">
+        <label class="field">
+          <span>Grammar target</span>
+          <select id="bb-target"></select>
+        </label>
+
+        <label class="field">
+          <span>Extra words to use <em>optional</em></span>
+          <textarea id="bb-words" rows="2" placeholder="sail, telescope, island"></textarea>
+        </label>
+
+        <label class="field">
+          <span>How many sentences</span>
+          <input id="bb-count" type="number" min="4" max="30" step="1" value="12">
+        </label>
+      </div>
+
+      <div id="bb-unit-fields" hidden>
+        <label class="field">
+          <span>Unit number</span>
+          <input id="bb-num" type="number" min="1" max="99" step="1" value="4">
+        </label>
+
+        <label class="field">
+          <span>Unit title</span>
+          <input id="bb-title" type="text" placeholder="Restless Earth">
+        </label>
+
+        <label class="field">
+          <span>Big question <em>optional</em></span>
+          <input id="bb-bq" type="text" placeholder="Why do mountains explode?">
+        </label>
+
+        <label class="field">
+          <span>Vocabulary <em>leave blank and it will choose</em></span>
+          <textarea id="bb-vocab" rows="3" placeholder="crater, lava, erupt, ash, molten, tremor"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Grammar target</span>
+          <input id="bb-gname" type="text" placeholder="Present continuous">
+        </label>
+
+        <label class="field">
+          <span>Structure <em>optional</em></span>
+          <input id="bb-gstruct" type="text" placeholder="subject + am/is/are + verb-ing">
+        </label>
+
+        <label class="field">
+          <span>Phonics letters <em>optional</em></span>
+          <input id="bb-plabels" type="text" placeholder="oa, ow">
+        </label>
+
+        <label class="field">
+          <span>Phonics focus <em>optional</em></span>
+          <input id="bb-pfocus" type="text" placeholder="Long o spelled oa and ow">
+        </label>
+      </div>
+
+      <button id="bb-prompt" class="secondary" type="button">Build the prompt</button>
+      <textarea id="bb-out" rows="6" readonly placeholder="The prompt appears here."></textarea>
+      <button id="bb-copy" class="secondary" type="button">Copy prompt</button>
+
+      <p class="hint tight">
+        Paste it into any chat &mdash; a free tier is fine &mdash; then paste the
+        JSON back. Code fences and stray chatter are fine, they get stripped.
+      </p>
+
+      <textarea id="bb-json" rows="4" placeholder='{"sentences": [ ... ]}'></textarea>
+
+      <label class="field">
+        <span>If the unit number is taken</span>
+        <select id="bb-collision">
+          <option value="renumber">Give it the next free number</option>
+          <option value="replace">Replace the existing unit</option>
+        </select>
+      </label>
+
+      <button id="bb-validate" class="secondary" type="button">Check and add</button>
+      <div id="bb-report"></div>
+    </details>
+
+    <details class="authoring">
+      <summary>Levels</summary>
+      <p class="hint tight">A level is a self-contained course. Units never mix across levels.</p>
+      <div class="row-2">
+        <label class="field"><span>Name</span><input id="lv-name" type="text" placeholder="Flyers"></label>
+        <label class="field"><span>Ages</span><input id="lv-ages" type="text" placeholder="10-11"></label>
+      </div>
+      <button id="lv-add" class="secondary" type="button">Add an empty level</button>
+    </details>
+  </section>
+
+  <div class="panel-foot">
+    <button id="print" class="primary" type="button">Print / Save as PDF</button>
+    <button id="share" class="ghost" type="button" title="Copy a link that rebuilds this exact set">Copy link</button>
+    <p class="hint">
+      Print at 100% scale, margins <strong>Default</strong>, background graphics
+      <strong>on</strong>.
+    </p>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span id="sheet-count" class="count-chip"></span>
+      <span class="preset-row">
+        <select id="presetList" title="Saved setups"></select>
+        <button id="presetSave" class="mini" type="button">Save setup</button>
+        <button id="presetDelete" class="mini" type="button" title="Delete the selected setup">&times;</button>
+      </span>
+    </div>
+    <label class="zoom">
+      Zoom
+      <input id="zoom" type="range" min="35" max="130" step="5">
+      <output id="zoom-out"></output>
+    </label>
+  </div>
+
+  <div id="output" class="pages"></div>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<div id="veil" class="veil" hidden><div>Drop the JSON file to import it</div></div>
+
+<script src="js/rng.js"></script>
+<script src="js/data.js"></script>
+
+<!-- One file per level. data.js is the shell - the rule and cloze libraries,
+     and the active-level view; each file below registers itself by calling
+     defineLevel(), so adding a level to the course is adding a file. -->
+<script src="js/levels/bridge.js"></script>
+<script src="js/levels/l1.js"></script>
+<script src="js/levels/l2.js"></script>
+<script src="js/levels/l3.js"></script>
+<script src="js/levels/l4.js"></script>
+<script src="js/levels/l5.js"></script>
+<script src="js/levels/l6.js"></script>
+
+<script src="js/select.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/authoring.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

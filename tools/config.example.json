@@ -1,0 +1,18 @@
+{
+  "_comment": [
+    "Copy this to tools/config.json. Command-line flags always win over anything set here.",
+    "Two ways to get worksheets into Drive:",
+    "  out          - a Drive for Desktop folder. No setup, Drive syncs it.",
+    "  driveFolder  - upload straight through the Drive API with --drive.",
+    "Do not commit config.json if the path reveals anything you would rather not share."
+  ],
+  "out": "G:/Shared drives/KS2 English/Worksheets",
+  "folders": true,
+  "recycle": "all",
+  "count": 8,
+  "seed": "autumn-wk3",
+  "_windows_note": "Drive for Desktop usually mounts as G:. Check the letter in the Drive taskbar icon; Shared drives live under 'G:/Shared drives/...' and personal files under 'G:/My Drive/...'. Use forward slashes.",
+  "_mac_note": "On macOS the path is normally '/Volumes/GoogleDrive/Shared drives/...' or '~/Library/CloudStorage/GoogleDrive-<account>/Shared drives/...'.",
+  "driveFolder": "PASTE-THE-FOLDER-ID-OR-URL-HERE",
+  "_drive_note": "Open the destination folder in Drive and copy the address bar. Both the full https://drive.google.com/drive/folders/1AbC... URL and the bare id work. Needs tools/google-credentials.json - run with --drive and it explains how."
+}
