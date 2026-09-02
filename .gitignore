@@ -1,6 +1,9 @@
 # Only needed for tools/bank-builder.mjs. The worksheet app itself has no build
 # step and no dependencies - index.html runs straight from disk.
-node_modules/
+# No trailing slash: on some setups (see tools/npm-install-native.sh) this is
+# a symlink rather than a real directory, and "node_modules/" alone does not
+# match a symlink.
+node_modules
 package-lock.json
 
 # Rendered worksheets. Regenerate with tools/render.mjs; don't version the output.

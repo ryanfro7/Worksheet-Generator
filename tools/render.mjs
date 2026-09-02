@@ -204,6 +204,19 @@ function renderTo(file, unit, list) {
     "--headless=new",
     "--disable-gpu",
     "--no-pdf-header-footer",
+    // Chrome's normal startup kicks off several background network calls
+    // (GCM registration, component update checks, domain reliability
+    // pings). On a network that can't complete them cleanly - a school
+    // proxy, a VPN, a sandboxed CI box - they hang rather than fail fast,
+    // and --print-to-pdf never runs. Nothing here is needed for rendering
+    // a local file to PDF, so it is all turned off.
+    "--disable-background-networking",
+    "--disable-sync",
+    "--disable-component-update",
+    "--disable-domain-reliability",
+    "--disable-client-side-phishing-detection",
+    "--no-service-autorun",
+    "--host-resolver-rules=MAP * 127.0.0.1",
     `--user-data-dir=${path.join(scratch, "profile")}`,
     `--crash-dumps-dir=${scratch}`,
     `--disk-cache-dir=${path.join(scratch, "cache")}`,

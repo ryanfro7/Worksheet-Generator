@@ -422,6 +422,15 @@ npm test
 npm run test:fit  # optional; needs Chrome or Edge, renders 132 PDFs
 ```
 
+**WSL note:** if this checkout lives under `/mnt/*` (a Windows drive mounted
+into WSL2), `npm install` can silently corrupt files during extraction - it
+truncated jsdom's `lib/api.js` and made `checkapp` fail with a `SyntaxError`
+that has nothing to do with this project's code. Run
+`tools/npm-install-native.sh` instead: it installs into a native
+`~/.local-node-modules/` directory and symlinks `node_modules` into place,
+which sidesteps the DrvFs write issue entirely. Not needed on native Linux or
+macOS.
+
 Six suites:
 
 - **`checkdata`** — the content itself, across all 126 units. Every one of the

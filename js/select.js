@@ -102,14 +102,6 @@ function stratifiedSample(items, count, rng) {
   return rng.shuffle(out);
 }
 
-/* Apply one error rule to a correct sentence, producing a wrong one.
-   Only the first match is replaced, so each sentence carries exactly one
-   error for a child to find. Returns null when no rule applies. */
-function corrupt(text, rules, rng) {
-  const variants = corruptions(text, rules);
-  return variants.length ? rng.pick(variants) : null;
-}
-
 /* Every distinct wrong version this sentence can produce.
  *
  * Two sources, in priority order:

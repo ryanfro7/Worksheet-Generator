@@ -17,6 +17,6 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
-    "jsdom": "^30.0.1"
+    "jsdom": "^26.0.0"
   }
 }
